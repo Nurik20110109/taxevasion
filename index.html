@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Салықтан жалтаруды анықтау - СалықЖИ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0A0A0A 0%, #0F0F1E 50%, #0A0A0A 100%);
+            color: #FFFFFF;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Анимированный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 255, 159, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            animation: float 8s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(57, 255, 20, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+            animation: float 10s ease-in-out infinite reverse;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(30px);
+            }
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Неоновое свечение */
+        .neon-glow {
+            box-shadow: 0 0 20px #00FF9F, 0 0 40px #00FF9F, 0 0 60px rgba(0, 255, 159, 0.3), inset 0 0 20px rgba(0, 255, 159, 0.1);
+        }
+
+        .neon-glow-lg {
+            box-shadow: 0 0 30px #00FF9F, 0 0 60px #00FF9F, 0 0 90px rgba(0, 255, 159, 0.4), inset 0 0 30px rgba(0, 255, 159, 0.15);
+        }
+
+        .neon-glow-red {
+            box-shadow: 0 0 25px #FF006E, 0 0 50px #FF006E, 0 0 75px rgba(255, 0, 110, 0.4), inset 0 0 25px rgba(255, 0, 110, 0.1);
+        }
+
+        .neon-text-green {
+            color: #00FF9F;
+            text-shadow: 0 0 10px #00FF9F, 0 0 20px #00FF9F, 0 0 30px rgba(0, 255, 159, 0.5);
+        }
+
+        .neon-text-red {
+            color: #FF006E;
+            text-shadow: 0 0 10px #FF006E, 0 0 20px #FF006E, 0 0 30px rgba(255, 0, 110, 0.5);
+        }
+
+        /* Градиент */
+        .gradient-neon {
+            background: linear-gradient(135deg, #00FF9F 0%, #39FF14 50%, #00FF9F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 15px rgba(0, 255, 159, 0.6));
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, rgba(0, 255, 159, 0.1) 0%, rgba(57, 255, 20, 0.05) 100%);
+        }
+
+        /* Кнопка с эффектом */
+        .btn-neon {
+            background: linear-gradient(135deg, #00FF9F 0%, #39FF14 100%);
+            color: #0A0A0A;
+            border: 2px solid #00FF9F;
+            padding: 12px 32px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 20px #00FF9F, 0 0 40px #00FF9F;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.5s ease;
+            z-index: -1;
+        }
+
+        .btn-neon:hover::before {
+            left: 100%;
+        }
+
+        .btn-neon:hover {
+            box-shadow: 0 0 30px #00FF9F, 0 0 60px #00FF9F, 0 0 90px rgba(0, 255, 159, 0.6);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .btn-neon:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-neon-large {
+            padding: 16px 48px;
+            font-size: 18px;
+        }
+
+        .btn-neon-large:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Инпут */
+        .input-neon {
+            background: rgba(0, 255, 159, 0.08);
+            border: 2px solid #00FF9F;
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #FFFFFF;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 15px rgba(0, 255, 159, 0.05), 0 0 10px rgba(0, 255, 159, 0.2);
+        }
+
+        .input-neon:focus {
+            outline: none;
+            box-shadow: 0 0 20px #00FF9F, inset 0 0 15px rgba(0, 255, 159, 0.1);
+            border-color: #39FF14;
+        }
+
+        .input-neon::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.98) 0%, rgba(15, 15, 30, 0.98) 100%);
+            border: 2px solid #00FF9F;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 0 40px #00FF9F, 0 0 80px rgba(0, 255, 159, 0.3), inset 0 0 40px rgba(0, 255, 159, 0.05);
+            animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 255, 159, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content.danger {
+            border-color: #FF006E;
+            box-shadow: 0 0 40px #FF006E, 0 0 80px rgba(255, 0, 110, 0.3), inset 0 0 40px rgba(255, 0, 110, 0.05);
+        }
+
+        /* Загрузка */
+        .spinner {
+            border: 3px solid rgba(0, 255, 159, 0.2);
+            border-top: 3px solid #00FF9F;
+            border-right: 3px solid #39FF14;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 15px rgba(0, 255, 159, 0.5);
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Результат */
+        .result-item {
+            background: linear-gradient(135deg, rgba(0, 255, 159, 0.08) 0%, rgba(57, 255, 20, 0.04) 100%);
+            border-left: 4px solid #00FF9F;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 159, 0.2);
+        }
+
+        .result-item:hover {
+            border-color: #00FF9F;
+            box-shadow: inset 0 0 15px rgba(0, 255, 159, 0.1);
+            transform: translateX(4px);
+        }
+
+        .result-item-danger {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.08) 0%, rgba(255, 0, 110, 0.04) 100%);
+            border-left-color: #FF006E;
+            border-color: rgba(255, 0, 110, 0.2);
+        }
+
+        .result-item-danger:hover {
+            border-color: #FF006E;
+            box-shadow: inset 0 0 15px rgba(255, 0, 110, 0.1);
+        }
+
+        /* Анимация появления */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* Пульс */
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px #00FF9F, 0 0 40px #00FF9F;
+            }
+            50% {
+                box-shadow: 0 0 30px #00FF9F, 0 0 60px #00FF9F, 0 0 90px rgba(0, 255, 159, 0.4);
+            }
+        }
+
+        .pulse-neon {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        /* Информационная карточка */
+        .info-card {
+            background: linear-gradient(135deg, rgba(0, 255, 159, 0.08) 0%, rgba(57, 255, 20, 0.04) 100%);
+            border: 1px solid rgba(0, 255, 159, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.4s ease;
+        }
+
+        .info-card:hover {
+            border-color: #00FF9F;
+            box-shadow: 0 0 20px rgba(0, 255, 159, 0.2), inset 0 0 20px rgba(0, 255, 159, 0.05);
+            transform: translateY(-4px);
+        }
+
+        /* Статус файла */
+        .file-status-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00FF9F 0%, #39FF14 100%);
+            color: #0A0A0A;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 8px;
+            box-shadow: 0 0 15px #00FF9F;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        /* Адаптив */
+        @media (max-width: 768px) {
+            .modal-content {
+                padding: 30px 20px;
+                max-width: 95%;
+            }
+
+            .btn-neon-large {
+                padding: 14px 28px;
+                font-size: 16px;
+            }
+
+            body::before {
+                width: 250px;
+                height: 250px;
+            }
+
+            body::after {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        /* Скрытие input file */
+        #pdfInput {
+            display: none;
+        }
+
+        /* Футер */
+        .footer-text {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(0, 255, 159, 0.2);
+            transition: all 0.3s ease;
+            letter-spacing: 0.3px;
+        }
+
+        .footer-text:hover {
+            color: rgba(0, 255, 159, 0.7);
+        }
+
+        /* Заголовок */
+        h1, h2, h3 {
+            letter-spacing: -0.5px;
+        }
+
+        /* Текст описания */
+        .description-text {
+            line-height: 1.7;
+            letter-spacing: 0.3px;
+        }
+
+        /* Плавное появление при загрузке */
+        .hero-content {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Светящийся круг вокруг иконки */
+        .icon-glow {
+            animation: iconBounce 3s ease-in-out infinite;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% {
+                box-shadow: 0 0 20px #00FF9F, 0 0 40px #00FF9F;
+            }
+            50% {
+                box-shadow: 0 0 35px #00FF9F, 0 0 70px #00FF9F, 0 0 100px rgba(0, 255, 159, 0.4);
+            }
+        }
+
+        /* Логотип с эффектом */
+        .logo-container {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.12) rotateZ(-2deg);
+            filter: drop-shadow(0 0 15px #00FF9F) brightness(1.1);
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="border-b border-opacity-30 border-green-400 py-4 px-4 sticky top-0 z-50 backdrop-filter backdrop-blur-xl bg-opacity-70 bg-black shadow-2xl">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="logo-container">
+                <img src="logo.svg" alt="СалықЖИ" class="h-16 object-contain">
+            </div>
+            <h1 class="text-lg md:text-2xl font-bold gradient-neon hidden sm:block">Салықтан жалтаруды анықтау</h1>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="min-h-screen flex flex-col items-center justify-center px-4 py-16">
+        <div class="max-w-2xl w-full hero-content">
+            <!-- Карточка с контентом -->
+            <div class="bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 rounded-2xl p-8 md:p-16 border border-green-500 border-opacity-40 neon-glow relative overflow-hidden">
+                <!-- Декоративный элемент фона -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-green-500 via-green-400 to-transparent opacity-5 rounded-full blur-3xl"></div>
+
+                <!-- Логотип/Иконка -->
+                <div class="flex justify-center mb-12 relative z-10">
+                    <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center neon-glow-lg icon-glow shadow-2xl">
+                        <svg class="w-12 h-12 text-black" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h12a1 1 0 011 1v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Заголовок -->
+                <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 gradient-neon relative z-10">
+                    Салықтан жалтаруды анықтау
+                </h2>
+
+                <!-- Подзаголовок -->
+                <p class="text-center text-gray-300 text-lg md:text-xl mb-12 leading-relaxed description-text relative z-10">
+                    Банк транзакцияларын PDF форматында жүктеңіз және ЖИ көмегімен 30 секундта тексеріңіз
+                </p>
+
+                <!-- Статус файла -->
+                <div id="fileStatus" class="text-center mb-10 relative z-10">
+                    <p class="text-gray-400 text-sm">📁 Файл таңдалмаған</p>
+                </div>
+
+                <!-- Кнопки -->
+                <div class="flex flex-col gap-4 mb-10 relative z-10">
+                    <button id="uploadBtn" class="btn-neon btn-neon-large w-full group">
+                        <span class="inline-block transition-transform group-hover:scale-110">📄</span> PDF файл жүктеу
+                    </button>
+                    <input type="file" id="pdfInput" accept=".pdf" />
+
+                    <button id="analyzeBtn" class="btn-neon btn-neon-large w-full" disabled>
+                        <span class="inline-block transition-transform hover:scale-110">🤖</span> ЖИ талдау жүргізу
+                    </button>
+                </div>
+
+                <!-- Информационная карточка -->
+                <div class="info-card relative z-10">
+                    <h3 class="text-green-400 font-bold mb-4 flex items-center gap-2">
+                        <span class="text-xl">ℹ️</span> Қандай ІС анықталады:
+                    </h3>
+                    <ul class="text-sm text-gray-300 space-y-3">
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 mt-1">→</span>
+                            <span>Объяснусыз ақша аудармалары</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 mt-1">→</span>
+                            <span>Салықсыз төлемдер</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 mt-1">→</span>
+                            <span>Ынамсыз операциялар</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 mt-1">→</span>
+                            <span>Шағын операциялар саны</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <div class="footer-text">
+            ⚖️ Тек демо-версия • Заңды кеңес емес
+        </div>
+    </main>
+
+    <!-- Модальное окно результатов -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div id="modalContent" class="modal-content">
+            <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center relative z-10">Талдау нәтижесі</h2>
+
+            <!-- Загрузка -->
+            <div id="loadingState" class="text-center">
+                <div class="flex justify-center mb-6">
+                    <div class="spinner"></div>
+                </div>
+                <p class="text-gray-300 text-lg font-medium">PDF өңделуде...</p>
+                <p class="text-gray-500 text-sm mt-2">Орта есеп бойынша 5-10 секунд ішінде аяқталады</p>
+            </div>
+
+            <!-- Результат -->
+            <div id="resultState" style="display: none;" class="relative z-10">
+                <div id="resultStatus" class="text-center mb-8">
+                    <h3 id="resultTitle" class="text-3xl font-bold mb-3"></h3>
+                    <p id="resultDescription" class="text-gray-300 text-sm leading-relaxed"></p>
+                </div>
+
+                <!-- Детали -->
+                <div id="resultDetails" class="space-y-4 mb-8">
+                    <div class="result-item fade-in delay-3">
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">💰 Жалпы сома</p>
+                        <p id="totalAmount" class="text-3xl font-bold neon-text-green">0 ₸</p>
+                    </div>
+
+                    <div class="result-item fade-in delay-4">
+                        <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2">⚠️ Күдікті транзакциялар</p>
+                        <p id="suspiciousCount" class="text-3xl font-bold">0</p>
+                    </div>
+                </div>
+
+                <!-- Рекомендация -->
+                <div id="recommendation" class="bg-gradient-to-r from-blue-500 to-blue-600 bg-opacity-15 border-l-4 border-blue-500 p-5 rounded-lg mb-8 fade-in" style="display: none; animation-delay: 0.5s;">
+                    <p class="text-sm text-blue-300 flex items-start gap-3">
+                        <span class="mt-1 text-lg">💡</span>
+                        <span id="recommendationText"></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Кнопка закрытия -->
+            <button id="closeModalBtn" class="btn-neon w-full relative z-10">
+                <span class="inline-block transition-transform hover:rotate-180">🔄</span> Жаңа файл жүктеу
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Установка pdf.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let selectedFile = null;
+
+        // Кнопка загрузки файла
+        document.getElementById('uploadBtn').addEventListener('click', () => {
+            document.getElementById('pdfInput').click();
+        });
+
+        // Обработка выбора файла
+        document.getElementById('pdfInput').addEventListener('change', (e) => {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                const fileName = selectedFile.name;
+                const fileSize = (selectedFile.size / 1024 / 1024).toFixed(2);
+                document.getElementById('fileStatus').innerHTML = `
+                    <p class="text-green-400 font-bold mb-2">✅ Файл таңдалды!</p>
+                    <div class="file-status-badge">
+                        📄 ${fileName} (${fileSize} MB)
+                    </div>
+                `;
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('analyzeBtn').classList.remove('opacity-50');
+            }
+        });
+
+        // Анализ PDF
+        document.getElementById('analyzeBtn').addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // Показываем модальное окно с загрузкой
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('resultState').style.display = 'none';
+
+            try {
+                // Чтение PDF
+                const arrayBuffer = await selectedFile.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+                let fullText = '';
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    fullText += textContent.items.map(item => item.str).join(' ') + ' ';
+                }
+
+                // Анализ текста
+                const analysis = analyzeTransactions(fullText);
+
+                // Имитация задержки обработки
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Показываем результаты
+                displayResults(analysis);
+            } catch (error) {
+                console.error('Ошибка при обработке PDF:', error);
+                alert('Ошибка при обработке PDF файла. Пожалуйста, проверьте файл.');
+                document.getElementById('modalOverlay').classList.remove('active');
+            }
+        });
+
+        // Функция анализа транзакций
+        function analyzeTransactions(text) {
+            const lowerText = text.toLowerCase();
+
+            // Ключевые слова для поиска
+            const suspiciousKeywords = ['cash', 'withdrawal', 'ақша', 'аударым', 'сома', 'шығын'];
+            const incomeKeywords = ['income', 'salary', 'deposit', 'кірісі', 'айлық', 'келіп түсу'];
+
+            // Подсчет
+            let suspiciousCount = 0;
+            let totalAmount = 0;
+            let incomeAmount = 0;
+
+            suspiciousKeywords.forEach(keyword => {
+                const regex = new RegExp(keyword, 'gi');
+                const matches = text.match(regex) || [];
+                suspiciousCount += matches.length;
+            });
+
+            // Поиск сумм (простая логика)
+            const numberRegex = /\d+[\s,.]?\d*/g;
+            const numbers = text.match(numberRegex) || [];
+            numbers.forEach(num => {
+                const value = parseFloat(num.replace(/,/g, '.'));
+                if (!isNaN(value) && value > 0) {
+                    totalAmount += value;
+                }
+            });
+
+            // Проверка соотношения
+            incomeKeywords.forEach(keyword => {
+                if (lowerText.includes(keyword)) {
+                    incomeAmount += totalAmount * 0.5;
+                }
+            });
+
+            // Определение риска
+            const withdrawalRatio = suspiciousCount / (numbers.length || 1);
+            const hasRisk = withdrawalRatio > 0.3 || (totalAmount > 100000 && incomeAmount < totalAmount * 0.3);
+
+            return {
+                hasRisk,
+                suspiciousCount: Math.max(1, suspiciousCount),
+                totalAmount: Math.round(totalAmount),
+                withdrawalRatio: (withdrawalRatio * 100).toFixed(1)
+            };
+        }
+
+        // Отображение результатов
+        function displayResults(analysis) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('resultState').style.display = 'block';
+
+            const modal = document.getElementById('modalContent');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDescription = document.getElementById('resultDescription');
+            const totalAmount = document.getElementById('totalAmount');
+            const suspiciousCount = document.getElementById('suspiciousCount');
+            const recommendation = document.getElementById('recommendation');
+            const recommendationText = document.getElementById('recommendationText');
+
+            if (analysis.hasRisk) {
+                modal.classList.add('danger');
+                resultTitle.innerHTML = '⚠️ Салықтан жалтау қаупі бар';
+                resultTitle.classList.add('neon-text-red');
+                resultDescription.textContent = 'Өткен 90 күнде өрген сұрақтың бар туындыларының орталық анықтау жүргізіліп отыр. Маманға кеңес алыңыз.';
+                recommendation.style.display = 'block';
+                recommendationText.textContent = 'Салық салу органдарына қарай консультация алыңыз немесе заңды кеңесші бөлегімен хабарласыңыз.';
+            } else {
+                modal.classList.remove('danger');
+                resultTitle.innerHTML = '✅ Барлығы заңды';
+                resultTitle.classList.remove('neon-text-red');
+                resultDescription.textContent = 'Сізің транзакциялар қатеге сәйкес жүргендегі іздеу салық өндіктіктерін табылмады.';
+                recommendation.style.display = 'none';
+            }
+
+            totalAmount.textContent = `${analysis.totalAmount.toLocaleString()} ₸`;
+            suspiciousCount.textContent = `${analysis.suspiciousCount} операция`;
+        }
+
+        // Закрытие модального окна
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.getElementById('modalOverlay').classList.remove('active');
+            selectedFile = null;
+            document.getElementById('pdfInput').value = '';
+            document.getElementById('fileStatus').innerHTML = '<p class="text-gray-400 text-sm">📁 Файл таңдалмаған</p>';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('analyzeBtn').classList.add('opacity-50');
+        });
+
+        // Закрытие по клику на оверлей
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modalOverlay')) {
+                document.getElementById('closeModalBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="card">
+    <h1 class="h1">Есеп</h1>
+    <p class="muted">Файл: <b>{{ filename }}</b> · операциялар: <b>{{ txn_count }}</b></p>
+
+    <div class="grid3">
+      <div class="stat">
+        <div class="stat__label">Түсім</div>
+        <div class="stat__value">{{ summary.total_in }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Шығыс</div>
+        <div class="stat__value">{{ summary.total_out }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">Сальдо</div>
+        <div class="stat__value">{{ summary.net }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">Индикаторлар</h2>
+    {% if flags|length == 0 %}
+      <div class="alert alert--ok">Ағымдағы ережелер бойынша айқын индикаторлар табылған жоқ.</div>
+    {% else %}
+      <div class="list">
+        {% for f in flags %}
+          <div class="flag flag--{{ f.severity }}">
+            <div class="flag__top">
+              <div class="flag__title">{{ f.title }}</div>
+              <div class="pill pill--{{ f.severity }}">{{ f.severity }}</div>
+            </div>
+            <div class="flag__details">{{ f.details }}</div>
+            <div class="flag__code">code: {{ f.code }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if warnings and warnings|length > 0 %}
+    <section class="card">
+      <h2 class="h2">Деректер бойынша ескертулер</h2>
+      <div class="muted">Кейбір жолдарды оқу мүмкін болмады. Бағандарды сәйкестендіруді, бөлгішті және кодтауды тексеріңіз.</div>
+      <ul class="warnings">
+        {% for w in warnings %}
+          <li><code>{{ w }}</code></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <a class="btn" href="/">Басқа файлды жүктеу</a>
+  </section>
+{% endblock %}
+

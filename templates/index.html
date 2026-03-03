@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="card">
+    <h1 class="h1">Транзакцияларды жүктеу</h1>
+    <p class="muted">
+      <b>Өзіңіздің</b> транзакциялары бар CSV файлын жүктеңіз. Деректер тек есепті қалыптастыру үшін өңделеді.
+    </p>
+
+    {% if error %}
+      <div class="alert alert--error">{{ error }}</div>
+    {% endif %}
+
+    <form class="form" action="/upload" method="post" enctype="multipart/form-data">
+      <label class="field">
+        <div class="field__label">CSV файлы</div>
+        <input class="input" type="file" name="file" accept=".csv,text/csv" required />
+      </label>
+
+      <div class="grid2">
+        <label class="field">
+          <div class="field__label">Кодтау</div>
+          <select class="input" name="encoding">
+            <option value="utf-8" selected>utf-8</option>
+            <option value="cp1251">cp1251 (RU/KZ экспорттарында жиі)</option>
+          </select>
+        </label>
+      </div>
+
+      <button class="btn" type="submit">Келесі →</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="h2">CSV форматы</h2>
+    <p class="muted">
+      Біз сізден қай бағандар күнге/сипаттамаға/сомаға сәйкес келетінін таңдауды сұраймыз. Ұсынылатындары:
+      <code>date</code>, <code>description</code>, <code>amount</code> (плюс=түсім, минус=шығыс)
+      немесе <code>inflow</code> + <code>outflow</code>.
+    </p>
+  </section>
+{% endblock %}
+

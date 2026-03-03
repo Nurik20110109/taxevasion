@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title or "Tax Self‑Audit (KZ)" }}</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="brand">
+          <div class="brand__title">Tax Self‑Audit (KZ)</div>
+          <div class="brand__subtitle">Сіздің транзакцияларыңыз бойынша тәуекел индикаторлары (келісіммен)</div>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      <div class="container">
+        <div class="muted">
+          Бұл — өзін‑өзі аудиттеу құралы. Ол тек тексеруге арналған сигналдарды көрсетеді және заңды қорытынды болып табылмайды.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+

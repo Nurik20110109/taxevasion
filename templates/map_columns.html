@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="card">
+    <h1 class="h1">Бағандарды сәйкестендіру</h1>
+    <p class="muted">Файл: <b>{{ filename }}</b></p>
+
+    <form class="form" action="/analyze/{{ token }}" method="post">
+      <input type="hidden" name="encoding" value="{{ encoding }}" />
+
+      <div class="grid2">
+        <label class="field">
+          <div class="field__label">Бөлгіш</div>
+          <select class="input" name="delimiter">
+            <option value="," selected>, (үтір)</option>
+            <option value=";">; (нүктелі үтір)</option>
+            <option value="	">tab</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <div class="field__label">Күн форматы</div>
+          <select class="input" name="date_format">
+            <option value="auto" selected>Авто</option>
+            <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+            <option value="dd.mm.yyyy">DD.MM.YYYY</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid2">
+        <label class="field">
+          <div class="field__label">Күн бағаны</div>
+          <select class="input" name="date_col" required>
+            {% for h in headers %}
+              <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <div class="field__label">Сипаттама бағаны</div>
+          <select class="input" name="description_col" required>
+            {% for h in headers %}
+              <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="muted"><b>amount</b> бағанын немесе <b>inflow + outflow</b> жұбын таңдаңыз.</div>
+
+      <div class="grid3">
+        <label class="field">
+          <div class="field__label">Сома бағаны (amount)</div>
+          <select class="input" name="amount_col">
+            <option value="" selected>— қолданбау —</option>
+            {% for h in headers %}
+              <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+          </select>
+          <div class="hint">Плюс=түсім, минус=шығыс.</div>
+        </label>
+
+        <label class="field">
+          <div class="field__label">Түсім (inflow)</div>
+          <select class="input" name="inflow_col">
+            <option value="" selected>— қолданбау —</option>
+            {% for h in headers %}
+              <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <div class="field__label">Шығыс (outflow)</div>
+          <select class="input" name="outflow_col">
+            <option value="" selected>— қолданбау —</option>
+            {% for h in headers %}
+              <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <button class="btn" type="submit">Есепті қалыптастыру</button>
+      <a class="btn btn--ghost" href="/">← Артқа</a>
+    </form>
+  </section>
+{% endblock %}
+
